@@ -263,7 +263,11 @@ export class SVGSeatmapComponent implements OnInit, OnDestroy {
             let cp: number;
             let sn: number;
             if (shaped) {
-              cp = colPos + rowAnchor + k;
+              // Column gaps apply to the seat's position within the block width, so the
+              // aisle stays a straight vertical line across rows of differing widths.
+              const blockPos  = rowAnchor + k;
+              const gapOffset = gapCols.filter((g:number) => (blockPos + 1) > g).length * gapSize;
+              cp = colPos + blockPos + gapOffset;
               sn = seatNum(k + 1, rowWidth) + rowOffsetNum;
             } else {
               const c = fc + k;
@@ -319,6 +323,8 @@ export class SVGSeatmapComponent implements OnInit, OnDestroy {
 
         if (shaped) {
           colPos += blockWidth;
+          // Widen the block so following blocks don't overlap the inserted aisle(s).
+          colPos += gapCols.filter((g:number) => g >= 1 && g < blockWidth).length * gapSize;
         } else {
           colPos += (tc - fc + 1);
           colPos += gapCols.filter((g:number) => g >= fc && g < tc).length * gapSize;
