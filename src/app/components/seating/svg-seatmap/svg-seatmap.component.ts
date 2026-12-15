@@ -12,7 +12,7 @@ import {
   SelectedSeat, TicketType, VenueData, VenueSection
 } from '../../../core/models/seats.model';
 import { SeatMapVisualComponent } from './seat-map-visual/seat-map-visual.component';
-import { applyCurveToSection, applyRotationToSection, parseRowNums } from '../../../core/utils/seat-curve.util';
+import { applyCurveToSection, applyRotationToSection, applyShearToSection, parseRowNums } from '../../../core/utils/seat-curve.util';
 import { FormatDatePipe } from '../../../core/pipes/format-date.pipe';
 import { NotificationService } from '../../../core/services/notification.service';
 import { GeneralAdmissionComponent } from '../general-admission/general-admission.component';
@@ -342,6 +342,7 @@ export class SVGSeatmapComponent implements OnInit, OnDestroy {
       // Bend this section's rows onto an arc, then tilt the whole block, when configured.
       applyCurveToSection(this.seats.slice(seatStart), this.rowLabels.slice(labelStart), section.curveStrength);
       applyRotationToSection(this.seats.slice(seatStart), this.rowLabels.slice(labelStart), section.rotation);
+      applyShearToSection(this.seats.slice(seatStart), this.rowLabels.slice(labelStart), (section as any).skew);
     });
   }
 
