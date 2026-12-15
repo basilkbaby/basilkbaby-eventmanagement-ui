@@ -476,28 +476,52 @@ export class SeatMapVisualComponent implements AfterViewInit, OnDestroy, OnChang
     const sides = (seat.barrierSides || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
     if (!sides.length) return;
     const label = (seat.barrierLabel || '').trim();
-    const gap = 6, t = label ? 15 : 7, r = 3;
+    const gap = 6, t = label ? 17 : 9, r = 4;
     ctx.save();
-    const bar = (x: number, y: number, bw: number, bh: number) => {
-      ctx.fillStyle = '#334155';
+
+    // A crowd barrier: a dark rounded rail with a drop shadow. An unlabelled rail
+    // gets a hazard stripe down its length; a labelled one carries its name instead.
+    const bar = (x: number, y: number, bw: number, bh: number, horizontal: boolean) => {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.22)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 1;
+      ctx.fillStyle = '#2b3648';
       this.rrect(ctx, x, y, bw, bh, r); ctx.fill();
+      ctx.restore();
+
+      // Top-edge highlight for a little depth.
+      ctx.fillStyle = 'rgba(255,255,255,0.10)';
+      if (horizontal) this.rrect(ctx, x + 1.5, y + 1.5, bw - 3, Math.max(1.5, bh * 0.22), 1.5);
+      else            this.rrect(ctx, x + 1.5, y + 1.5, Math.max(1.5, bw * 0.22), bh - 3, 1.5);
+      ctx.fill();
+
+      // Hazard stripe only when there's no label to carry (keeps labels legible).
+      if (!label) {
+        ctx.fillStyle = 'rgba(245,158,11,0.92)';
+        if (horizontal) { const s = Math.max(1.5, bh * 0.18); this.rrect(ctx, x + 4, y + bh / 2 - s / 2, bw - 8, s, s / 2); }
+        else            { const s = Math.max(1.5, bw * 0.18); this.rrect(ctx, x + bw / 2 - s / 2, y + 4, s, bh - 8, s / 2); }
+        ctx.fill();
+      }
     };
+
     const drawLabel = (x: number, y: number, vertical: boolean) => {
       if (!label) return;
       ctx.save();
       ctx.translate(x, y);
       if (vertical) ctx.rotate(-Math.PI / 2);
       ctx.fillStyle = '#ffffff';
-      ctx.font = `700 9px "DM Sans","Helvetica Neue",sans-serif`;
+      ctx.font = `800 10px "DM Sans","Helvetica Neue",sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      ctx.letterSpacing = '0.5px';
       ctx.fillText(label.toUpperCase(), 0, 0);
+      ctx.letterSpacing = '0px';
       ctx.restore();
     };
-    if (sides.includes('left'))   { const bx = seat.cx - gap - t;       bar(bx, seat.cy, t, h); drawLabel(bx + t / 2, seat.cy + h / 2, true); }
-    if (sides.includes('right'))  { const bx = seat.cx + w + gap;       bar(bx, seat.cy, t, h); drawLabel(bx + t / 2, seat.cy + h / 2, true); }
-    if (sides.includes('top'))    { const by = seat.cy - gap - t;       bar(seat.cx, by, w, t); drawLabel(seat.cx + w / 2, by + t / 2, false); }
-    if (sides.includes('bottom')) { const by = seat.cy + h + gap;       bar(seat.cx, by, w, t); drawLabel(seat.cx + w / 2, by + t / 2, false); }
+
+    if (sides.includes('left'))   { const bx = seat.cx - gap - t;       bar(bx, seat.cy, t, h, false); drawLabel(bx + t / 2, seat.cy + h / 2, true); }
+    if (sides.includes('right'))  { const bx = seat.cx + w + gap;       bar(bx, seat.cy, t, h, false); drawLabel(bx + t / 2, seat.cy + h / 2, true); }
+    if (sides.includes('top'))    { const by = seat.cy - gap - t;       bar(seat.cx, by, w, t, true);  drawLabel(seat.cx + w / 2, by + t / 2, false); }
+    if (sides.includes('bottom')) { const by = seat.cy + h + gap;       bar(seat.cx, by, w, t, true);  drawLabel(seat.cx + w / 2, by + t / 2, false); }
     ctx.restore();
   }
 
@@ -512,11 +536,11 @@ export class SeatMapVisualComponent implements AfterViewInit, OnDestroy, OnChang
     this.drawBarriers(ctx, seat, w, h);
 
     // Colours — neutral slate when idle, green when selected
-    const bg     = isSel ? 'rgba(34,197,94,0.13)'   : 'rgba(148,163,184,0.13)';
+    const bg     = isSel ? 'rgba(34,197,94,0.13)'   : 'rgba(148,163,184,0.15)';
     const border = isSel ? this.SEL_COLOR             : '#94a3b8';
     const inner  = isSel ? 'rgba(255,255,255,0.10)'  : 'rgba(255,255,255,0.55)';
-    const label  = isSel ? this.SEL_COLOR             : '#475569';
-    const hint   = isSel ? this.SEL_COLOR             : '#94a3b8';
+    const nameCol= isSel ? this.SEL_COLOR             : '#334155';
+    const pillBg = isSel ? this.SEL_COLOR             : '#64748b';
 
     // Background
     ctx.shadowColor = 'rgba(0,0,0,0.07)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
@@ -533,34 +557,56 @@ export class SeatMapVisualComponent implements AfterViewInit, OnDestroy, OnChang
     this.rrect(ctx, seat.cx + 1, seat.cy + 1, w - 2, h - 2, rx - 1); ctx.stroke();
 
     const cx = seat.cx + w / 2, cy = seat.cy + h / 2;
-    ctx.textAlign    = 'center';
-    ctx.textBaseline = 'middle';
 
-    // Section name
-    ctx.fillStyle    = label;
-    ctx.font         = `700 14px "DM Sans","Helvetica Neue",sans-serif`;
-    ctx.letterSpacing = '1.5px';
-    ctx.fillText((seat.sectionName || 'STANDING').toUpperCase(), cx, cy - 12);
+    // Orientation: run the text along the longer axis so taller-than-wide strips
+    // read vertically instead of overflowing. Wider boxes stay horizontal.
+    const vertical = h > w * 1.1;
+    const along    = vertical ? h : w;   // space available for a line of text
+    const across   = vertical ? w : h;   // box thickness → caps font size + line gap
+
+    const name    = (seat.sectionName || 'STANDING').toUpperCase();
+    const hintTxt = isSel ? '✓ SELECTED' : 'CLICK TO BOOK';
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (vertical) ctx.rotate(-Math.PI / 2);
+    ctx.textAlign     = 'center';
+    ctx.textBaseline  = 'middle';
     ctx.letterSpacing = '0px';
 
-    // Hint pill / selected label
-    if (!isSel) {
-      const hintTxt = '+ Click to select standing ticket';
-      ctx.font      = `500 9.5px "DM Sans","Helvetica Neue",sans-serif`;
-      const tw      = ctx.measureText(hintTxt).width;
-      const pw = tw + 16, ph = 16, px = cx - pw / 2, py = cy + 4;
-      ctx.globalAlpha = 0.10; ctx.fillStyle = border;
-      this.rrect(ctx, px, py, pw, ph, 8); ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = hint;
-      ctx.fillText(hintTxt, cx, cy + 12);
-    } else {
-      ctx.fillStyle    = this.SEL_COLOR;
-      ctx.font         = `600 10px "DM Sans","Helvetica Neue",sans-serif`;
-      ctx.letterSpacing = '0.5px';
-      ctx.fillText('✓ SELECTED', cx, cy + 12);
-      ctx.letterSpacing = '0px';
-    }
+    // Sizes scale with the box, then shrink to fit the available length.
+    const nameSize = this.fitStandingFont(ctx, name,    700, Math.max(12, Math.min(26, across * 0.34)), along - 20);
+    const hintSize = this.fitStandingFont(ctx, hintTxt, 700, Math.max(9,  Math.min(14, across * 0.20)), along - 24);
+    const lineGap  = nameSize * 0.72;
+
+    // Section name
+    ctx.fillStyle     = nameCol;
+    ctx.font          = `700 ${nameSize}px "DM Sans","Helvetica Neue",sans-serif`;
+    ctx.letterSpacing = '1px';
+    ctx.fillText(name, 0, -lineGap);
+    ctx.letterSpacing = '0px';
+
+    // Clear, filled "click to book" pill with white text — reads as a button.
+    ctx.font          = `700 ${hintSize}px "DM Sans","Helvetica Neue",sans-serif`;
+    ctx.letterSpacing = '0.5px';
+    const tw = ctx.measureText(hintTxt).width;
+    const pw = tw + 18, ph = hintSize + 10;
+    this.rrect(ctx, -pw / 2, lineGap - ph / 2, pw, ph, ph / 2);
+    ctx.fillStyle = pillBg; ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(hintTxt, 0, lineGap + 0.5);
+    ctx.letterSpacing = '0px';
+
+    ctx.restore();
+  }
+
+  // Largest font size (counting down from targetPx) at which `text` fits maxWidth.
+  private fitStandingFont(ctx: CanvasRenderingContext2D, text: string, weight: number, targetPx: number, maxWidth: number): number {
+    let size = targetPx;
+    const set = () => (ctx.font = `${weight} ${size}px "DM Sans","Helvetica Neue",sans-serif`);
+    set();
+    while (size > 7 && ctx.measureText(text).width > maxWidth) { size -= 0.5; set(); }
+    return size;
   }
 
   // ── Hit testing ────────────────────────────────────────────────────────────
