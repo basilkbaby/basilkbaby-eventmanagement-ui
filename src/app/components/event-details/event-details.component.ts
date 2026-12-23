@@ -63,23 +63,36 @@ export class EventDetailsComponent implements OnInit {
     }
   }
 
-  loadEventDetails(eventId: string, preview?: string | null): void {
+  loadEventDetails(idOrSlug: string, preview?: string | null): void {
     this.loading = true;
-      // Use getEventDetails to get full event with all related data
-      this.eventService.getEventDetails(eventId, preview).subscribe({
-        next: (event) => {
-          this.event = event;
-          this.analytics.trackPageView(this.router.url, `Event Detail – ${event.title}`);
-          this.pixel.viewContent(event.id);
-          this.loading = false;
-        },
-        error: (error) => {
-          console.error('Error loading event:', error);
-          // 403 => event is inactive (hidden from the public).
-          this.inactive = error?.status === 403;
-          this.loading = false;
-        }
-      });
+    // {idOrSlug} is passed straight to the API, which accepts either the event GUID or a title
+    // slug (e.g. /events/anarkali-2027) and resolves it server-side in this one call.
+    this.eventService.getEventDetails(idOrSlug, preview).subscribe({
+      next: (event) => {
+        this.event = event;
+        this.analytics.trackPageView(this.router.url, `Event Detail – ${event.title}`);
+        this.pixel.viewContent(event.id);
+        this.loading = false;
+      },
+      error: (error) => {
+        console.error('Error loading event:', error);
+        // 403 => event is inactive (hidden from the public).
+        this.inactive = error?.status === 403;
+        this.loading = false;
+      }
+    });
+  }
+
+  // Turns a title into a URL slug, e.g. "Anarkali 2027!" -> "anarkali-2027".
+  // MUST match the server-side SlugGenerator.Slugify so the shared link resolves.
+  private slugify(input: string): string {
+    return (input || '')
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '') // strip diacritics
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
   }
 
   navigateToSeatSelection(): void {
@@ -179,15 +192,20 @@ scrollToSection(sectionId: string): void {
 }
 
 shareEvent(): void {
+  // Share the pretty slug URL (e.g. /events/anarkali-2027) rather than the current /events/<guid>.
+  const shareUrl = this.event?.title
+    ? `${window.location.origin}/events/${this.slugify(this.event.title)}`
+    : window.location.href;
+
   if (navigator.share && this.event) {
     navigator.share({
       title: this.event.title,
       text: this.event.shortDescription,
-      url: window.location.href,
+      url: shareUrl,
     });
   } else {
     // Fallback copy to clipboard
-    navigator.clipboard.writeText(window.location.href);
+    navigator.clipboard.writeText(shareUrl);
     //alert('Link copied to clipboard!');
   }
 }
