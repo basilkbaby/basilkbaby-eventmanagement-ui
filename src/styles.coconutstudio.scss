@@ -1,0 +1,214 @@
+/* Coconut Studio theme overrides — warm Espresso & Caramel-Gold (cinematic / film-studio).
+   Loaded AFTER styles.scss for the coconutstudio build ONLY (angular.json styles array),
+   so these :root values win over the default light terracotta palette. Compiled into
+   the bundle => no runtime fetch, no theme flash. Maps onto the REAL design-system
+   variables (the ones components actually use) plus the namespaced component vars whose
+   fallbacks keep the default/v4 build identical.
+
+   Palette: deep espresso canvas, warm brown surfaces, caramel-gold primary (buttons/
+   accents), honey accent, warm-white text. DARK espresso text sits on the caramel/honey
+   fills (they are light-ish golds, like crowdpass champagne — dark text reads better than
+   white). To retheme again, change this one file. Brand mark is a chocolate-brown coconut
+   film-reel; the gold is drawn from the warm studio feel. */
+
+:root {
+  /* Primary — Caramel Gold */
+  --primary-50:  #fbf3e6;
+  --primary-100: #f6e3c6;
+  --primary-200: #edc894;
+  --primary-300: #e0b066;   /* light caramel */
+  --primary-400: #d49c49;
+  --primary-500: #c98a3d;   /* brand caramel (buttons/accents) */
+  --primary-600: #ad6f28;   /* deeper caramel (hover/darker) */
+  --primary-700: #8a551d;
+  --primary-800: #633d16;
+  --primary-900: #40280f;
+
+  /* Accent — Honey */
+  --accent-50:  #fcf4e4;
+  --accent-100: #f7e6c3;
+  --accent-200: #eecf96;
+  --accent-300: #e6bd78;
+  --accent-400: #e0b877;
+  --accent-500: #e0b877;
+  --accent-600: #c89a52;
+  --accent:       #e0b877;
+  --accent-hover: #ecc98f;
+
+  /* Gradients — caramel / honey */
+  --gradient-primary:   linear-gradient(135deg, #e0b066 0%, #c98a3d 100%);
+  --gradient-secondary: linear-gradient(135deg, #c98a3d 0%, #ad6f28 100%);
+  --gradient-sage:      linear-gradient(135deg, #c98a3d 0%, #8a551d 100%);
+
+  /* Surfaces — espresso / warm brown */
+  --surface-bg:          #17100b;
+  --surface-card:        #241811;
+  --surface-card-border: rgba(201, 138, 61, 0.20);
+  --surface-card-alt:    #30221a;
+
+  /* Backgrounds — deep espresso */
+  --bg-primary:   #17100b;
+  --bg-secondary: #241811;
+  --bg-tertiary:  #30221a;
+
+  /* Text — warm white */
+  --text-primary:   #f4ece1;
+  --text-secondary: #d8c6b2;
+  --text-tertiary:  #a98e73;
+  --text-inverse:   #231307;   /* dark espresso text on caramel/honey buttons/badges */
+
+  /* Neutral ramp — INVERTED + brown-tinted so "light gray" fills become dark and
+     "dark gray" text becomes light. */
+  --gray-50:  #1c130c;
+  --gray-100: #261a11;
+  --gray-200: #352518;
+  --gray-300: #4a3523;
+  --gray-400: #6b4f36;
+  --gray-500: #90724f;
+  --gray-600: #b89a74;
+  --gray-700: #d8c3a5;
+  --gray-800: #ece0cf;
+  --gray-900: #f8f2e9;
+
+  /* Borders — caramel-tinted on espresso */
+  --border-light:  rgba(201, 138, 61, 0.10);
+  --border-medium: rgba(201, 138, 61, 0.16);
+  --border-dark:   rgba(201, 138, 61, 0.26);
+
+  /* Shadows — deeper for dark surfaces */
+  --shadow-sm:   0 1px 2px 0 rgba(0,0,0,0.5);
+  --shadow-base: 0 1px 3px 0 rgba(0,0,0,0.6), 0 1px 2px 0 rgba(0,0,0,0.5);
+  --shadow-md:   0 4px 6px -1px rgba(0,0,0,0.6), 0 2px 4px -1px rgba(0,0,0,0.5);
+  --shadow-lg:   0 10px 15px -3px rgba(0,0,0,0.6), 0 4px 6px -2px rgba(0,0,0,0.5);
+  --shadow-xl:   0 20px 40px -8px rgba(0,0,0,0.7), 0 8px 16px -4px rgba(0,0,0,0.6);
+
+  /* Hero/dark surface — warm brown, caramel border */
+  --surface-dark:        #241811;
+  --surface-dark-2:      #30221a;
+  --surface-dark-border: rgba(201, 138, 61, 0.24);
+
+  /* Header (minimal navbar) surface + accents — follow the site theme */
+  --nav-bar-bg:              rgba(23, 16, 11, 0.94);    /* espresso, glassy  */
+  --nav-bar-bg-scrolled:     rgba(23, 16, 11, 0.98);
+  --nav-bar-border:          rgba(201, 138, 61, 0.20);  /* caramel hairline  */
+  --nav-bar-border-scrolled: rgba(201, 138, 61, 0.32);
+  --nav-accent:              #c98a3d;                   /* active underline + cart badge */
+
+  /* Logo sizing — the Coconut Studio mark is a wide horizontal wordmark; enlarge within
+     the 64px bar (v4 falls back to 44px/180px, unchanged). */
+  --nav-logo-height:    52px;
+  --nav-logo-max-width: 240px;
+
+  /* Header CTA button — caramel fill, dark readable text */
+  --nav-cta-bg:       #c98a3d;
+  --nav-cta-bg-hover: #e0b066;
+  --nav-cta-fg:       #231307;
+
+  /* ── Primary CTAs — caramel with dark text ──────────────────────────────────
+     These namespaced vars only exist in this build; shared components fall back
+     to their original colours on default/v4. */
+  --hero-cta-bg:       #c98a3d;  /* homepage hero "Get Tickets"  */
+  --hero-cta-bg-hover: #e0b066;
+  --hero-cta-fg:       #231307;
+
+  /* ── Featured-events hero palette (was a hardcoded light cream theme) ─────── */
+  --hero-bg:         #17100b;                   /* section background        */
+  --hero-card:       #241811;                   /* stat strip, chips, rings  */
+  --hero-border:     rgba(201, 138, 61, 0.14);
+  --hero-accent:     #e0b066;                   /* title / chips / labels    */
+  --hero-accent-dk:  #c98a3d;
+  --hero-accent-lt:  #f0cf9a;
+  --hero-accent-dim: rgba(201, 138, 61, 0.14);
+  --hero-sage:       #b88a5a;                   /* secondary accent → warm tan */
+  --hero-sage-lt:    #d4ad7f;
+  --hero-sage-dim:   rgba(184, 138, 90, 0.16);
+  --hero-amber:      #e0b066;                   /* "from" price value → caramel */
+  --hero-amber-dk:   #c98a3d;
+  --hero-amber-dim:  rgba(201, 138, 61, 0.12);
+  --hero-ink:        #f4ece1;                   /* headings / values         */
+  --hero-body:       #d8c6b2;
+  --hero-muted:      #a98e73;
+  --hero-white:      #241811;                   /* was #fff surfaces (badge) → brown */
+  --ed-cta-bg:         #c98a3d;  /* event-details primary buttons */
+  --ed-cta-bg-hover:   #e0b066;
+  --ed-cta-fg:         #231307;
+
+  /* ── General-admission ticket picker (ticket-selection.component) ─────────── */
+  --ts-text:           #f4ece1;
+  --ts-muted:          #d8c6b2;
+  --ts-line:           #d8c3a5;
+  --ts-price:          #f0cf9a;
+  --ts-border:         rgba(201, 138, 61, 0.28);          /* clearer row outline */
+  --ts-ticket-bg:      #2e2016;                           /* solid, lifts off the card */
+  --ts-ticket-shadow:  0 6px 18px rgba(0, 0, 0, 0.38);    /* depth so rows separate */
+  --ts-accent-bar:     rgba(201, 138, 61, 0.55);          /* caramel left bar per ticket */
+  --ts-ticket-hover-border: #e0b066;                      /* light caramel on hover */
+  --ts-selected-border:     #c98a3d;                      /* chosen row */
+  --ts-selected-bg:         rgba(201, 138, 61, 0.14);
+  --ts-selected-ring:       0 0 0 1px #c98a3d;
+  --ts-summary-bg:     rgba(201, 138, 61, 0.10);
+  --ts-stepper-bg:     #30221a;
+  --ts-stepper-border: rgba(201, 138, 61, 0.30);
+  --ts-plus-bg:        #c98a3d;                            /* "+" = primary action */
+  --ts-plus-fg:        #231307;
+  --ts-plus-border:    #c98a3d;
+  --ts-left:           #d4ad7f;
+  --ts-sold:           #ff8a8a;
+  --ts-error-bg:       rgba(239, 68, 68, 0.12);
+  --ts-error-fg:       #ff9b9b;
+  --ts-cta-bg:         #c98a3d;
+  --ts-cta-fg:         #231307;
+  /* "Get Your Tickets" card — caramel ring so the booking zone stands out */
+  --ed-tickets-border: rgba(201, 138, 61, 0.45);
+  --ed-tickets-shadow:
+      0 0 0 1px rgba(201, 138, 61, 0.28),
+      0 18px 44px rgba(0, 0, 0, 0.55);
+
+  /* ── Checkout — cards/inputs were hardcoded #fff (invisible light-on-light) ── */
+  --co-card-bg:        #241811;
+  --co-input-bg:       #17100b;
+  --co-input-fg:       #f4ece1;
+
+  /* ── Event-details depth (brown cards, caramel glow, poster ring) ─────────── */
+  --ed-page-bg:
+      radial-gradient(1100px 460px at 50% -6%, rgba(201, 138, 61, 0.10), transparent 60%),
+      #17100b;
+  --ed-hero-bg:
+      radial-gradient(620px 320px at 82% 18%, rgba(184, 138, 90, 0.12), transparent 70%);
+  --ed-card-bg:            linear-gradient(180deg, #2a1c12 0%, #1a110a 100%);
+  --ed-card-border-color:  rgba(201, 138, 61, 0.18);
+  --ed-card-shadow:
+      0 12px 34px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --ed-poster-shadow:
+      0 20px 54px rgba(0, 0, 0, 0.62),
+      0 0 0 1px rgba(201, 138, 61, 0.26),
+      0 0 46px rgba(184, 138, 90, 0.18);
+  --ed-bar-bg:     linear-gradient(180deg, #241811 0%, #17100b 100%);
+  --ed-bar-shadow: 0 -8px 30px rgba(0, 0, 0, 0.55);
+}
+
+/* Page background so the shell itself is dark (covers areas not painted by a component). */
+html, body {
+  background-color: #17100b;
+  color: var(--text-primary);
+}
+
+/* ── Event-landing microsite overrides (--ec-*) ──────────────────────────────────
+   The per-event landing components use their own slate palette via namespaced
+   --ec-* variables that fall back to their original hexes. Defining them here (and
+   ONLY here, in the coconutstudio build) flips that microsite to espresso + caramel
+   while the default build, where these are undefined, keeps its original slate look. */
+:root {
+  --ec-accent:    #c98a3d;             /* was slate — now caramel */
+  --ec-accent-2:  #e0b066;
+  --ec-on-accent: #231307;             /* dark text on a caramel fill */
+  --ec-surface:   #241811;             /* cards / panels (was #fff) */
+  --ec-surface-2: #30221a;             /* section / pale backgrounds */
+  --ec-text:      #f4ece1;
+  --ec-text-2:    #d8c3a5;
+  --ec-text-3:    #d8c6b2;
+  --ec-text-4:    #a98e73;
+  --ec-border:    rgba(201, 138, 61, 0.14);
+  --ec-section-dark: #17100b;          /* large dark section surfaces (e.g. contact) */
+}
